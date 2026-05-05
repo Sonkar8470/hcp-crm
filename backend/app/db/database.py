@@ -47,10 +47,12 @@ async def get_session() -> AsyncIterator[AsyncSession]:
 @asynccontextmanager
 async def lifespan_init_db(app) -> AsyncIterator[None]:
     from sqlalchemy import text
+    from app.models.interaction import Base
 
-    # quick connectivity check before startup completes
+    # Ensure DB is reachable and required tables exist before serving requests.
     async with engine.begin() as conn:
         await conn.execute(text("SELECT 1"))
+        await conn.run_sync(Base.metadata.create_all)
 
     yield
 

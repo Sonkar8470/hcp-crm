@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date, time
 from typing import Any, Optional
 
 from pydantic import BaseModel, Field
@@ -25,5 +26,27 @@ class HCPOut(BaseModel):
     territory: Optional[str] = None
     email: Optional[str] = None
     phone: Optional[str] = None
+
+
+class InteractionCreateRequest(BaseModel):
+    hcp_name: str = Field(..., min_length=1)
+    interaction_type: str = "Meeting"
+    date: date
+    time: time
+    attendees: list[str] = Field(default_factory=list)
+    topics_discussed: str = ""
+    materials_shared: list[str] = Field(default_factory=list)
+    samples_distributed: list[dict[str, Any]] = Field(default_factory=list)
+    sentiment: str = "Neutral"
+    outcomes: str = ""
+    followup_actions: str = ""
+    ai_suggestions: list[str] = Field(default_factory=list)
+    raw_chat_log: list[dict[str, Any]] = Field(default_factory=list)
+    created_by: Optional[str] = None
+
+
+class InteractionCreateResponse(BaseModel):
+    id: int
+    message: str = "Interaction saved"
 
 

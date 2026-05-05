@@ -17,6 +17,7 @@ function Icon({ name }) {
 export default function InteractionForm() {
   const formData = useSelector((s) => s.interaction.formData);
   const [hcps, setHcps] = useState([]);
+  const [saveStatus, setSaveStatus] = useState(null);
 
   // Fetch HCPs for display-only autocomplete options
   useEffect(() => {
@@ -40,6 +41,36 @@ export default function InteractionForm() {
   const suggestions = useMemo(() => safeArray(formData.ai_suggestions), [formData.ai_suggestions]);
 
   const sentiment = formData.sentiment || "Neutral";
+
+  const handleSave = async () => {
+    setSaveStatus("saving");
+    try {
+      await api.post("/api/interactions", {
+        hcp_name: formData.hcp_name || "",
+        interaction_type: formData.interaction_type || "Meeting",
+        date: formData.date || new Date().toISOString().split("T")[0],
+        time: formData.time || "00:00",
+        attendees: formData.attendees || [],
+        topics_discussed: formData.topics_discussed || "",
+        materials_shared: formData.materials_shared || [],
+        samples_distributed: formData.samples_distributed || [],
+        sentiment: formData.sentiment || "Neutral",
+        outcomes: formData.outcomes || "",
+        followup_actions: formData.followup_actions || "",
+        ai_suggestions: formData.ai_suggestions || [],
+        raw_chat_log: [],
+        created_by: "field_rep"
+      });
+      setSaveStatus("saved");
+      setTimeout(() => {
+        setSaveStatus(null);
+        window.location.reload();
+      }, 1000);
+    } catch (e) {
+      setSaveStatus("error");
+      setTimeout(() => setSaveStatus(null), 3000);
+    }
+  };
 
   return (
     <div className="panel">
@@ -190,6 +221,22 @@ export default function InteractionForm() {
             )}
           </div>
         </div>
+      </div>
+
+      <div className="saveRow">
+        <button
+          className="saveBtn"
+          onClick={handleSave}
+          disabled={saveStatus === "saving" || !formData.hcp_name}
+        >
+          {saveStatus === "saving" && "Saving..."}
+          {saveStatus === "saved" && "✓ Saved!"}
+          {saveStatus === "error" && "✗ Error — Try Again"}
+          {saveStatus === null && "Save Interaction"}
+        </button>
+        {!formData.hcp_name && (
+          <div className="subtle">Fill the form via AI Assistant before saving.</div>
+        )}
       </div>
     </div>
   );

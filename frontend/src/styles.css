@@ -424,3 +424,35 @@ body {
   color: var(--pos);
   font-weight: 900;
 }
+
+.saveRow {
+  padding: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  position: sticky;
+  bottom: 0;
+}
+
+.saveBtn {
+  border: none;
+  background: #2563EB;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.saveBtn:hover:not(:disabled) {
+  background: #1D4ED8;
+}
+
+.saveBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
